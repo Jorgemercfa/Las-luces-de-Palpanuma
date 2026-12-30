@@ -35,9 +35,14 @@ jobs:
           VUE_APP_GITHUB_BRANCH: ${{ secrets.VUE_APP_GITHUB_BRANCH }}
           VUE_APP_NEWSLETTER_WORKER_URL: ${{ secrets.VUE_APP_NEWSLETTER_WORKER_URL }}
 
-      - name: Copy index.html as 404.html
-        # GitHub Pages serves 404.html for unknown routes; copy SPA shell so Vue Router handles deep links.
-        run: cp dist/index.html dist/404.html
+      - name: Create static routes for GitHub Pages
+        # Provide real files for direct requests to the main Vue Router routes.
+        run: |
+          cp dist/index.html dist/404.html
+          for route in Author-item Storie-item NewsLetter-item Illustration-item Media-item Contact-item Sale-item; do
+            mkdir -p "dist/$route"
+            cp dist/index.html "dist/$route/index.html"
+          done
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
